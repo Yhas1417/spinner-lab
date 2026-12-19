@@ -2,6 +2,8 @@
 
 STL dosyalarından kütleyi, eylemsizliği ve dış hattı çıkarır; topaçları çanak arenada birbirleriyle çok sayıda maç yaptırır. Ek paket gerekmez (Node 22+).
 
+**Site:** https://yhas1417.github.io/spinner-lab/ (`index.html`: STL yükle, özellikleri hesapla, topaçları tarayıcıda çarpıştır)
+
 ## GitHub'da çalıştırma
 
 **Actions → Topaç çarpışması → Run workflow**. Sonuç tablosu çalıştırmanın Summary sayfasında çıkar; maç çizimleri ve ham veriler `sonuc` adlı dosyada indirilir. `ayar.json`, `stl/` ya da kod değişip gönderilince kendiliğinden de çalışır.
