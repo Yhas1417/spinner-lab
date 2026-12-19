@@ -98,6 +98,25 @@ export function ucYaricapi(t, x0, y0, zust) {
   return Math.sqrt(r2);
 }
 
+// Hava direnci için şekil toplamları (mm): R en büyük yarıçap,
+// y = ∫r²·(1−n²)dA havanın yalayıp geçtiği yüzey, p = ∫r³·|n|³dA havayı iten yüzey (diş, kanat).
+// n: yüz normalinin dönüş yönündeki bileşeni. Düz ya da yuvarlak yüzeyde 0, dönüşe dik duran kanatta 1.
+export function havaOzellikleri(t, x0, y0) {
+  let R = 0, y = 0, p = 0;
+  for (let i = 0; i < t.length; i += 3) R = Math.max(R, Math.hypot(t[i] - x0, t[i + 1] - y0));
+  for (let i = 0; i < t.length; i += 9) {
+    const ax = t[i] - x0, ay = t[i + 1] - y0, ux = t[i + 3] - t[i], uy = t[i + 4] - t[i + 1], uz = t[i + 5] - t[i + 2], vx = t[i + 6] - t[i], vy = t[i + 7] - t[i + 1], vz = t[i + 8] - t[i + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, L = Math.hypot(nx, ny, ux * vy - uy * vx); if (!L) continue;
+    // büyük üçgenler bölünür; yarıçap üçgen içinde çok değişmesin
+    const n = Math.min(64, Math.ceil(12 * Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz)) / R)), dA = L / 2 / (n * n);
+    for (let a = 0; a < n; a++) for (let b = 0; b < 2 * (n - a) - 1; b++) {
+      const k = b >> 1, f = b & 1 ? 2 / 3 : 1 / 3, s = (a + f) / n, q = (k + f) / n, x = ax + s * ux + q * vx, z = ay + s * uy + q * vy, r = Math.hypot(x, z); if (!r) continue;
+      const c = Math.abs(x * ny - z * nx) / (r * L); y += dA * r * r * (1 - c * c); p += dA * r ** 3 * c ** 3;
+    }
+  }
+  return { R, y, p };
+}
+
 // Yatınca yere ilk değen kenar: açı (rad) ve eksenden uzaklığı (m). Uç bölgesi sayılmaz.
 export function yerAcisi(t, merkez, zmin) {
   let R = 0, en = 1.2, r0 = 0; const n = t.length;

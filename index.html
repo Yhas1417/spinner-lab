@@ -207,11 +207,8 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
       <div style="font-weight:700" id="sOto"></div>
       <label style="font-size:13px">Sürtünme, uç malzemesi ile arena zemininden hesaplanır; rulmanlı uçta 10’da 1’e iner. Uç yarıçapı STL’den, en alt noktanın 0,1 mm üstünden ölçülür.</label>
       <h3>Hava</h3>
-      <div class="two">
-        <label>Şekil / pürüzlülük çarpanı<input type="number" id="shape" min="0.5" step="0.1"></label>
-        <label>Hava yoğunluğu (kg/m³)<input type="number" id="rhoa" min="0" step="0.01"></label>
-      </div>
-      <label style="font-size:13px">Pürüzlülük çarpanı: düz disk = 1, normal kanatlı topaç ≈ 1,5–2,5, çok dişli saldırı tipi ≈ 3.</label>
+      <div style="font-weight:700" id="hOto"></div>
+      <label style="font-size:13px">STL’nin şeklinden hesaplanır: yüzeyin havaya sürtünmesi ile diş ve kanatların havayı itmesi. Hava 20 °C ve deniz seviyesinde kabul edilir (1,2 kg/m³).</label>
     </div>
     <div>
       <svg id="chart" role="img" aria-label="Devir-zaman grafiği"></svg>
@@ -222,7 +219,7 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
 
 <section id="carpisma">
   <h2>Çarpışma</h2>
-  <p class="bnot">İki topacı seç, maçı canlı izle ya da yüzlerce maç yapıp kazanma oranına bak. Fırlatıcı, arena zemini ve hava ayarları yukarıdaki bölümden alınır. Uç yarıçapı STL’den ölçülür, sürtünme malzemeden hesaplanır. Arenada beyaz çizgi, topacın uçtan tepeye eksenidir: uzadıkça topaç daha çok yatıyordur.</p>
+  <p class="bnot">İki topacı seç, maçı canlı izle ya da yüzlerce maç yapıp kazanma oranına bak. Fırlatıcı ve arena zemini ayarları yukarıdaki bölümden alınır. Uç yarıçapı ve hava direnci STL’den bulunur, sürtünme malzemeden hesaplanır. Arenada beyaz çizgi, topacın uçtan tepeye eksenidir: uzadıkça topaç daha çok yatıyordur.</p>
   <div class="slots" id="slots"></div>
   <div class="cols bt">
     <div>
@@ -268,7 +265,7 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
       <li><b>Kütle özellikleri</b> üçgen ağdan, her üçgen ile orijin arasındaki işaretli tetrahedronların integrali alınarak tam olarak hesaplanır (hacim, ağırlık merkezi, eylemsizlik tensörü). STL kapalı (su geçirmez) olmalıdır; açık yüzeyler hatalı sonuç verir. Üst üste binen parçaların hacmi iki kez sayılır.</li>
       <li><b>Dönme ekseni</b> dikey (Z) eksendir ve ağırlık merkezinden geçer. Uç noktası modelin en alt noktasıdır; <i>h</i> ağırlık merkezinin uca olan yüksekliğidir.</li>
       <li><b>Minimum kararlı devir</b> “uyuyan topaç” koşulundan gelir: <code>ω² &gt; 4·m·g·h·I_uç / I_z²</code>. Burada I_uç, uç noktasına göre devrilme eksenindeki eylemsizliktir (I_t + m·h²). Bunun altında topaç yalpalayıp devrilir.</li>
-      <li><b>Yavaşlama</b> iki tork ile sayısal olarak hesaplanır: uç sürtünmesi <code>τ = (2/3)·μ·m·g·r</code> (μ = uç malzemesi katsayısı × zemin çarpanı, yaklaşık tablo değerleri; rulmanlı uçta ×0,1; r = STL’nin en alt noktasından 0,1 mm yukarıdaki en geniş yarıçap: baskı katmanı ve aşınma ucu yaklaşık bu kadar düzleştirir) ve hava direnci <code>τ = ½·ρ·ω²·R⁵·C_m·k</code>; dönen disk için C_m = max(3,87/√Re, 0,146·Re<sup>−0,2</sup>), k şekil çarpanıdır. Tahmini dönüş süresi, devrin minimum kararlı devrin altına düştüğü andır.</li>
+      <li><b>Yavaşlama</b> iki tork ile sayısal olarak hesaplanır: uç sürtünmesi <code>τ = (2/3)·μ·m·g·r</code> (μ = uç malzemesi katsayısı × zemin çarpanı, yaklaşık tablo değerleri; rulmanlı uçta ×0,1; r = STL’nin en alt noktasından 0,1 mm yukarıdaki en geniş yarıçap: baskı katmanı ve aşınma ucu yaklaşık bu kadar düzleştirir) ve hava direnci <code>τ = ½·ρ·ω²·(C_m·R·Y/π + C_k·K)</code>. Y = ∫r²·(1−n²)dA havanın yaladığı yüzey, K = ∫r³·|n|³dA havayı iten yüzeydir; n, yüz normalinin dönüş yönündeki bileşenidir ve ikisi de STL’den çıkar. Dönen disk için C_m = max(3,87/√Re, 0,146·Re<sup>−0,2</sup>). C_k = 0,10, gerçek bir saldırı topacının tamamen durana kadar 100 saniye dönmesine göre ayarlanmıştır (tek ölçüm). ρ = 1,2 kg/m³. Tahmini dönüş süresi, devrin minimum kararlı devrin altına düştüğü andır.</li>
       <li><b>Topaçlar arası sürtünme</b>, iki topacın malzeme katsayılarının geometrik ortalamasıdır: <code>μ = √(μ₁·μ₂)</code>.</li>
       <li>Çarpışma, arena eğimi, yalpalama sırasında artan sürtünme ve uç aşınması dahil değildir; sonuçlar tasarımları <b>karşılaştırmak</b> için en güvenilirdir.</li>
       <li><b>Fırlatıcı</b>: çekme işi <code>W = F·L</code> ya da <code>W = P·t</code>; topağa aktarılan enerji <code>E = η·W</code>, başlangıç açısal hızı <code>ω = √(2E / I_z)</code>. Verim, ipin/dişlinin kayıplarını ve fırlatıcının kendi dönen parçalarına giden enerjiyi kapsar (tipik %20–50). Devir sınırı, dişli oranının izin verdiği en yüksek devirdir.</li>
@@ -376,6 +373,25 @@ function ucYaricapi(t, x0, y0, zust) {
   return Math.sqrt(r2);
 }
 
+// Hava direnci için şekil toplamları (mm): R en büyük yarıçap,
+// y = ∫r²·(1−n²)dA havanın yalayıp geçtiği yüzey, p = ∫r³·|n|³dA havayı iten yüzey (diş, kanat).
+// n: yüz normalinin dönüş yönündeki bileşeni. Düz ya da yuvarlak yüzeyde 0, dönüşe dik duran kanatta 1.
+function havaOzellikleri(t, x0, y0) {
+  let R = 0, y = 0, p = 0;
+  for (let i = 0; i < t.length; i += 3) R = Math.max(R, Math.hypot(t[i] - x0, t[i + 1] - y0));
+  for (let i = 0; i < t.length; i += 9) {
+    const ax = t[i] - x0, ay = t[i + 1] - y0, ux = t[i + 3] - t[i], uy = t[i + 4] - t[i + 1], uz = t[i + 5] - t[i + 2], vx = t[i + 6] - t[i], vy = t[i + 7] - t[i + 1], vz = t[i + 8] - t[i + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, L = Math.hypot(nx, ny, ux * vy - uy * vx); if (!L) continue;
+    // büyük üçgenler bölünür; yarıçap üçgen içinde çok değişmesin
+    const n = Math.min(64, Math.ceil(12 * Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz)) / R)), dA = L / 2 / (n * n);
+    for (let a = 0; a < n; a++) for (let b = 0; b < 2 * (n - a) - 1; b++) {
+      const k = b >> 1, f = b & 1 ? 2 / 3 : 1 / 3, s = (a + f) / n, q = (k + f) / n, x = ax + s * ux + q * vx, z = ay + s * uy + q * vy, r = Math.hypot(x, z); if (!r) continue;
+      const c = Math.abs(x * ny - z * nx) / (r * L); y += dA * r * r * (1 - c * c); p += dA * r ** 3 * c ** 3;
+    }
+  }
+  return { R, y, p };
+}
+
 // Yatınca yere ilk değen kenar: açı (rad) ve eksenden uzaklığı (m). Uç bölgesi sayılmaz.
 function yerAcisi(t, merkez, zmin) {
   let R = 0, en = 1.2, r0 = 0; const n = t.length;
@@ -389,6 +405,15 @@ function yerAcisi(t, merkez, zmin) {
 // x, y: ağırlık merkezi; th, w: dönüş; (qx, qy): eksenin yatay bileşeni (yatma, sin açı); (ux, uy): yatma hızı.
 
 const G = 9.81, TAU = 2 * Math.PI;
+const HAVA_RO = 1.2; // kg/m³: 20 °C, deniz seviyesi
+// Diş ve kanatların basınç katsayısı. Ölçümle ayarlandı: Attack tamamen durana kadar 100 s döndü (model 99 s).
+const KANAT = 0.1;
+// Hava torku (N·m). h: SI biriminde şekil toplamları. Yüzey sürtünmesi dönen disk katsayısıyla, kanat direnci basınçla bulunur.
+function havaTorku(h, ro, W) {
+  const Re = Math.max(W * h.R * h.R / 1.5e-5, 1), Cm = Math.max(3.87 / Math.sqrt(Re), 0.146 * Re ** -0.2);
+  return 0.5 * ro * W * W * (Cm * h.R * h.y / Math.PI + KANAT * h.p);
+}
+const havaSI = h => ({ R: h.R * 1e-3, y: h.y * 1e-12, p: h.p * 1e-15 });
 const rpm = w => Math.abs(w) * 60 / TAU;
 
 function rastgele(tohum) { // mulberry32
@@ -486,8 +511,7 @@ function ilerlet(c, dt, ayar) {
   ax = (ax + k2[2]) / 2; ay = (ay + k2[3]) / 2; const bx = (k1[0] + k2[0]) / 2, by = (k1[1] + k2[1]) / 2;
   c.qx = q0x + ax * g - ay * k; c.qy = q0y + ay * g + ax * k; c.ux = u0x + ax * p - ay * q; c.uy = u0y + ay * p + ax * q;
   c.x += c.vx * dt + bx * dt * dt / 2; c.y += c.vy * dt + by * dt * dt / 2; c.vx += bx * dt; c.vy += by * dt;
-  const Re = Math.max(W * c.R * c.R / 1.5e-5, 1), Cm = Math.max(3.87 / Math.sqrt(Re), 0.146 * Re ** -0.2);
-  const fren = (k1[5] + k2[5]) / 2 + 0.5 * ayar.hava.ro * W * W * c.R ** 5 * Cm * ayar.hava.sekil + (c.ekTork || 0) - yon * (k1[4] + k2[4]) / 2;
+  const fren = (k1[5] + k2[5]) / 2 + havaTorku(c.hava, ayar.hava.ro, W) - yon * (k1[4] + k2[4]) / 2;
   c.w = yon * Math.max(0, W - fren / c.Iz * dt); c.th += c.w * dt;
 }
 
@@ -572,7 +596,7 @@ function mac(tA, tB, ayar, tohum, kayit) {
 }
 
 const giydir = (t, kat) => { const en = kat.reduce((a, b) => (b.R > a.R ? b : a)); return { ...t, kat, R: en.R, Rz: en.z, boy: t.ust * 1e-3 }; };
-return{kutleOzellikleri,katmanlar,yerAcisi,ucYaricapi,UC_DERINLIK,MALZEME,ZEMIN,RULMAN,ucSurtunmesi,ciftSurtunmesi,giydir,macKur,macAdim,mac,minDevir,rpm,yatma};
+return{kutleOzellikleri,katmanlar,yerAcisi,ucYaricapi,UC_DERINLIK,havaOzellikleri,havaSI,havaTorku,HAVA_RO,KANAT,MALZEME,ZEMIN,RULMAN,ucSurtunmesi,ciftSurtunmesi,giydir,macKur,macAdim,mac,minDevir,rpm,yatma};
 })();
 </script>
 
@@ -587,7 +611,7 @@ const CUSTOM=MATS.length-1;
 const PAL=['#e4002b','#2563c9','#f2a900','#1f9e6e','#7a5cff','#8a8a8a','#e06a1b','#0aa5b8'];
 const TMAT=Object.entries(FIZIK.MALZEME);
 const SURF=Object.entries(FIZIK.ZEMIN);
-const S={lmode:'force',lF:30,lL:30,lP:30,lt:0.25,leta:30,lmax:0,rpm:8000,dir:'R',tip:'fix',tmat:-1,surf:0,shape:1.6,rhoa:1.2,unit:1,up:'z',mat:0,rho:1.24,bt:{R:380,C:2.5,E:0.5,N:200,Y:3,S:5},sl:[0,1].map(()=>({mat:0,rho:1.24,dir:'R',tmat:-1,tip:'fix',rpm:0}))};
+const S={lmode:'force',lF:30,lL:30,lP:30,lt:0.25,leta:30,lmax:0,rpm:8000,dir:'R',tip:'fix',tmat:-1,surf:0,unit:1,up:'z',mat:0,rho:1.24,bt:{R:380,C:2.5,E:0.5,N:200,Y:3,S:5},sl:[0,1].map(()=>({mat:0,rho:1.24,dir:'R',tmat:-1,tip:'fix',rpm:0}))};
 // x: S ya da S.sl[i]. tmat -1: uç, topaçla aynı malzeme
 const ucMalz=x=>x.tmat>=0?TMAT[x.tmat][0]:MATS[x.mat][0];
 const muEff=x=>FIZIK.ucSurtunmesi(ucMalz(x),SURF[S.surf][0],x.tip==='bear');
@@ -709,12 +733,13 @@ function calc(){
     if(t[i+2]+o[2]<zmin+0.05){tx+=x+c[0];ty+=y+c[1];tn++}}}
   rmax=Math.sqrt(rmax);tx/=tn;ty/=tn;
   const rUc=Math.max(...vp.map(p=>FIZIK.ucYaricapi(p.base,c[0]-p.off[0],c[1]-p.off[1],zmin+FIZIK.UC_DERINLIK-p.off[2])));
+  const hv={R:rmax,y:0,p:0};for(const p of vp){const a=p.hv&&p.hv.x===c[0]-p.off[0]&&p.hv.z===c[1]-p.off[1]?p.hv:(p.hv={x:c[0]-p.off[0],z:c[1]-p.off[1],...FIZIK.havaOzellikleri(p.base,c[0]-p.off[0],c[1]-p.off[1])});hv.y+=a.y;hv.p+=a.p}
   const h=c[2]-zmin,e=Math.hypot(c[0]-tx,c[1]-ty);
   const Itip=It+M*h*h;
   const mS=M/1000,IzS=Iz*1e-9,ItipS=Itip*1e-9,hS=h/1000;
   const wmin=Math.sqrt(4*mS*G*hS*ItipS)/IzS;
   const P2=Math.hypot(Ixz,Iyz),tilt=P2<1e-6*Iz?0:0.5*Math.atan2(2*P2,Math.abs(Iz-It))*180/Math.PI;
-  return{M,V,c,Iz,Ix,Iy,It,Itip,Ixz,Iyz,zmin,zmax,H:zmax-zmin,rmax,rUc,h,e,tip:[tx,ty],wmin,rpmMin:wmin*60/TAU,tilt,each,mS,IzS,ItipS,hS,flip:vp.some(p=>p.mo.f<0)};
+  return{M,V,c,Iz,Ix,Iy,It,Itip,Ixz,Iyz,zmin,zmax,H:zmax-zmin,rmax,rUc,hava:FIZIK.havaSI(hv),h,e,tip:[tx,ty],wmin,rpmMin:wmin*60/TAU,tilt,each,mS,IzS,ItipS,hS,flip:vp.some(p=>p.mo.f<0)};
 }
 let LA=null;
 function launch(r){
@@ -728,9 +753,9 @@ function launch(r){
   return o;
 }
 function simulate(r){
-  const I=r.IzS,m=r.mS,Rr=r.rmax/1000,nu=1.5e-5;
+  const I=r.IzS,m=r.mS;
   const mu=muEff(S),N=m*G,tauF=(2/3)*mu*N*r.rUc/1000;
-  const tauA=w=>{if(w<=0||Rr<=0)return 0;const Re=Math.max(w*Rr*Rr/nu,1),Cm=Math.max(3.87/Math.sqrt(Re),0.146*Math.pow(Re,-0.2));return 0.5*S.rhoa*w*w*Rr**5*Cm*S.shape};
+  const tauA=w=>w>0?FIZIK.havaTorku(r.hava,FIZIK.HAVA_RO,w):0;
   const w0=S.rpm*TAU/60;let w=w0,t=0,tS=w0<r.wmin?0:null,pts=[[0,S.rpm]],EF=0,EA=0;
   for(let k=0;k<200000&&w>0&&t<3600;k++){
     const a=(tauF+tauA(w))/I;if(a<=0){t=Infinity;break}
@@ -741,7 +766,7 @@ function simulate(r){
     if(tS===null&&w1<r.wmin)tS=t+(w-r.wmin)/a;
     w=w1;t+=dt;pts.push([t,w*60/TAU]);
   }
-  return{pts,tStable:tS,tStop:t,w0,tauF,mu,N,EF,EA,tFonly:I*w0/tauF,tauA0:tauA(w0),KE:0.5*I*w0*w0,L:I*w0,prec:m*G*r.hS/(I*w0)*60/TAU};
+  return{pts,tStable:tS,tStop:t,w0,tauF,mu,N,EF,EA,tFonly:I*w0/tauF,tauA0:tauA(w0),kanat:FIZIK.havaTorku({...r.hava,y:0},FIZIK.HAVA_RO,w0)/tauA(w0),KE:0.5*I*w0*w0,L:I*w0,prec:m*G*r.hS/(I*w0)*60/TAU};
 }
 
 /* ---------- çıktı ---------- */
@@ -750,10 +775,11 @@ const fmtT=t=>t==null?'—':!Number.isFinite(t)?'∞':t>=120?`${nf(t/60,1)} dk`:
 function update(){
   R=calc();dirty=true;syncMu();
   parts.forEach(p=>{const el=$('#pm'+p.id);if(el&&p.mo)el.textContent=`${nf(p.mo.V/1000,2)} cm³ · ${nf(p.mo.V*S.rho/1000,2)} g`});
-  if(!R){['#k-m','#k-i','#k-r','#k-t','#k-im','#k-d'].forEach(s=>$(s).textContent='—');$('#k-w').textContent='';
+  if(!R){$('#hOto').textContent='STL yüklenince hesaplanır.';['#k-m','#k-i','#k-r','#k-t','#k-im','#k-d'].forEach(s=>$(s).textContent='—');$('#k-w').textContent='';
     $('#ptab').innerHTML='';$('#rtab').innerHTML='';$('#sres').innerHTML='';$('#chart').innerHTML='';SIM=null;
     msg(parts.length?'Hesaba katılan parça yok.':'Bir STL dosyası yükle.');save();return}
   LA=launch(R);SIM=simulate(R);
+  $('#hOto').textContent=`Fırlatmada hava torku ${nf(SIM.tauA0*1e6,0)} µN·m · ${nf(SIM.kanat*100,0)} % diş ve kanatlardan`;
   $('#k-m').textContent=nf(R.M,1)+' g';$('#k-w').textContent=`Ağırlık ${nf(R.M/1000*G,3)} N`;
   $('#k-i').textContent=nf(R.Iz/100,1);
   $('#k-r').textContent=nf(R.rpmMin,0);
@@ -822,6 +848,7 @@ function update(){
   row('Sürtünmeyle harcanan enerji',nf(SIM.EF/(SIM.EF+SIM.EA)*100,1),'%','Tüm dönüş boyunca; kalanı hava direnci')+
   g('Hava ve süre')+
   row('Hava torku (fırlatmada)',nf(SIM.tauA0*1e6,2),'µN·m','Devirle birlikte azalır')+
+  row('Diş ve kanatların payı',nf(SIM.kanat*100,0),'%','Fırlatma devrinde; kalanı yüzey sürtünmesi')+
   row('Tahmini kararlı dönüş süresi',fmtT(SIM.tStable),'','Minimum devre inene kadar')+
   row('Devrilmeseydi tam durma süresi',fmtT(SIM.tStop),'','Teorik üst sınır')+
   '</tbody>';
@@ -859,8 +886,8 @@ function dirLabel(){$('#dirl').textContent=S.dir==='R'?'↻ Sağ dönüş':'↺ 
 function syncL(){$('.set').dataset.lm=S.lmode;$('#rpm').disabled=S.lmode!=='rpm'}
 ['lF','lL','lP','lt','leta','lmax'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!(v>=0))return;S[k]=k==='leta'?Math.min(100,Math.max(1,v)):v;update()}));
 $('#lmode').addEventListener('input',e=>{S.lmode=e.target.value;syncL();update()});
-function syncSet(){['lmode','lF','lL','lP','lt','leta','lmax'].forEach(k=>$('#'+k).value=S[k]);syncL();$('#dir').value=S.dir;$('#tmat').value=S.tmat;$('#surf').value=S.surf;syncMu();dirLabel();$('#rpm').value=S.rpm;$('#tip').value=S.tip;$('#shape').value=S.shape;$('#rhoa').value=S.rhoa;$('#unit').value=S.unit;$('#up').value=S.up}
-['rpm','shape','rhoa'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!(v>=0))return;S[k]=v;update()}));
+function syncSet(){['lmode','lF','lL','lP','lt','leta','lmax'].forEach(k=>$('#'+k).value=S[k]);syncL();$('#dir').value=S.dir;$('#tmat').value=S.tmat;$('#surf').value=S.surf;syncMu();dirLabel();$('#rpm').value=S.rpm;$('#tip').value=S.tip;$('#unit').value=S.unit;$('#up').value=S.up}
+$('#rpm').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>=0){S.rpm=v;update()}});
 $('#dir').addEventListener('input',e=>{S.dir=e.target.value;dirLabel();update()});
 ['tmat','surf'].forEach(k=>$('#'+k).addEventListener('input',e=>{S[k]=+e.target.value;update()}));
 $('#tip').addEventListener('input',e=>{S.tip=e.target.value;update()});
@@ -961,12 +988,12 @@ function slotHTML(i){const s=S.sl[i],m=slots[i],o=(a,v)=>a.map((x,k)=>`<option v
   <div class="two"><label>Dönme yönü<select id="bs${i}dir" data-k="dir"><option value="R"${s.dir==='R'?' selected':''}>Sağ (saat yönü)</option><option value="L"${s.dir==='L'?' selected':''}>Sol (saat yönü tersi)</option></select></label><label>Devir (rpm, boş = fırlatıcıdan)<input type="number" id="bs${i}rpm" data-k="rpm" min="1" step="100" value="${s.rpm||''}"></label></div>
   <div class="two"><label>Uç malzemesi<select id="bs${i}tmat" data-k="tmat">${tmatOpt(s.tmat)}</select></label><label>Uç tipi<select id="bs${i}tip" data-k="tip"><option value="fix">Sabit</option><option value="bear"${s.tip==='bear'?' selected':''}>Rulmanlı</option></select></label></div></div></div>`}
 function slotCiz(){$('#slots').innerHTML=[0,1].map(slotHTML).join('');slotBilgi()}
-const ozellik=ag=>{const k=FIZIK.kutleOzellikleri(ag,1);return{...k,...FIZIK.yerAcisi(ag,k.merkez,k.zmin),rUc:FIZIK.ucYaricapi(ag,k.merkez[0],k.merkez[1],k.zmin+FIZIK.UC_DERINLIK)}};
+const ozellik=ag=>{const k=FIZIK.kutleOzellikleri(ag,1);return{...k,...FIZIK.yerAcisi(ag,k.merkez,k.zmin),rUc:FIZIK.ucYaricapi(ag,k.merkez[0],k.merkez[1],k.zmin+FIZIK.UC_DERINLIK),hava:FIZIK.havaSI(FIZIK.havaOzellikleri(ag,k.merkez[0],k.merkez[1]))}};
 function topacYap(i){const m=slots[i],s=S.sl[i];if(!m)return null;
   if(!m.k)m.k=ozellik(m.ag);
   const k={...m.k};for(const a of['m','Iz','It','Iuc'])k[a]*=s.rho;
   let w;if(s.rpm>0)w=s.rpm*TAU/60;else if(S.lmode==='rpm')w=S.rpm*TAU/60;else{const W=S.lmode==='force'?S.lF*S.lL/100:S.lP*S.lt;w=Math.sqrt(2*W*S.leta/100/k.Iz);if(S.lmax>0)w=Math.min(w,S.lmax*TAU/60)}
-  return{...k,ad:m.ad,ust:m.ust,ucR:k.rUc/1000,ucMu:muEff(s),yuzMu:FIZIK.MALZEME[MATS[s.mat][0]]??0.3,ekTork:0,w0:s.dir==='R'?-w:w}}
+  return{...k,ad:m.ad,ust:m.ust,ucR:k.rUc/1000,ucMu:muEff(s),yuzMu:FIZIK.MALZEME[MATS[s.mat][0]]??0.3,w0:s.dir==='R'?-w:w}}
 function slotBilgi(){const T=[0,1].map(topacYap);
   for(const i of[0,1]){const el=$('#bi'+i);if(!el)continue;const t=T[i];
   el.textContent=t?`${nf(t.m*1000,1)} g · I_z ${nf(t.Iz*1e7,1)} g·cm² · fırlatma ${nf(FIZIK.rpm(t.w0),0)} rpm · uç ${nf(t.ucR*1000,2)} mm, μ ${nf(t.ucMu,2)} · ${nf(Math.asin(t.yerQ)*180/Math.PI,0)}° yatınca yere değer${t.acik?' · STL kapalı görünmüyor, kütle hatalı olabilir':''}`:'STL seç, buraya bırak ya da yukarıda açık olan topacı al.'}
@@ -974,7 +1001,7 @@ function slotBilgi(){const T=[0,1].map(topacYap);
 function ciftYap(){const[a,b]=[0,1].map(topacYap);
   if(!pCache||pCache.a!==slots[0]||pCache.b!==slots[1]){const u=Math.min(a.ust,b.ust);pCache={a:slots[0],b:slots[1],p:[0,1].map(i=>FIZIK.katmanlar(slots[i].ag,slots[i].k.merkez,slots[i].k.zmin,u))}}
   return[a,b].map((t,i)=>FIZIK.giydir(t,pCache.p[i]))}
-const btAyar=()=>({beraberlik:S.bt.S??5,arena:{R:S.bt.R/2000,Rc:0.5,cikis:S.bt.C,e:0.5,mu:0.2},carpisma:{e:S.bt.E,mu:null},hava:{ro:S.rhoa,sekil:S.shape},firlatma:{sapma:0.05,hiz:0.6,yatma:S.bt.Y??3}});
+const btAyar=()=>({beraberlik:S.bt.S??5,arena:{R:S.bt.R/2000,Rc:0.5,cikis:S.bt.C,e:0.5,mu:0.2},carpisma:{e:S.bt.E,mu:null},hava:{ro:FIZIK.HAVA_RO},firlatma:{sapma:0.05,hiz:0.6,yatma:S.bt.Y??3}});
 function bMsg(t,bad){const e=$('#bDurum');e.textContent=t;e.classList.toggle('bad',!!bad)}
 function isciDur(){aktif++;isciler.forEach(w=>w.terminate());isciler=[];$('#bCok').textContent='Toplu maç yap'}
 // ayar değişince eski sonuç ekranda kalmasın
@@ -1080,7 +1107,7 @@ async function slotKaydet(i,b){const m=slots[i],t=topacYap(i);if(kayitlar.some(k
 const hot=window.claude?.hot;
 function snap(){return{S:{...S}}}
 let btIz='';
-function save(){const z=JSON.stringify([S.lmode,S.lF,S.lL,S.lP,S.lt,S.leta,S.lmax,S.lmode==='rpm'&&S.rpm,S.shape,S.rhoa,S.surf]);if(z!==btIz){btIz=z;btEski()}}
+function save(){const z=JSON.stringify([S.lmode,S.lF,S.lL,S.lP,S.lt,S.leta,S.lmax,S.lmode==='rpm'&&S.rpm,S.surf]);if(z!==btIz){btIz=z;btEski()}}
 hot?.snapshot?.(snap);
 function start(d){
   if(d&&d.S)Object.assign(S,d.S);

@@ -2,6 +2,15 @@
 // x, y: ağırlık merkezi; th, w: dönüş; (qx, qy): eksenin yatay bileşeni (yatma, sin açı); (ux, uy): yatma hızı.
 import { ciftSurtunmesi } from './surtunme.js';
 export const G = 9.81, TAU = 2 * Math.PI;
+export const HAVA_RO = 1.2; // kg/m³: 20 °C, deniz seviyesi
+// Diş ve kanatların basınç katsayısı. Ölçümle ayarlandı: Attack tamamen durana kadar 100 s döndü (model 99 s).
+export const KANAT = 0.1;
+// Hava torku (N·m). h: SI biriminde şekil toplamları. Yüzey sürtünmesi dönen disk katsayısıyla, kanat direnci basınçla bulunur.
+export function havaTorku(h, ro, W) {
+  const Re = Math.max(W * h.R * h.R / 1.5e-5, 1), Cm = Math.max(3.87 / Math.sqrt(Re), 0.146 * Re ** -0.2);
+  return 0.5 * ro * W * W * (Cm * h.R * h.y / Math.PI + KANAT * h.p);
+}
+export const havaSI = h => ({ R: h.R * 1e-3, y: h.y * 1e-12, p: h.p * 1e-15 });
 export const rpm = w => Math.abs(w) * 60 / TAU;
 
 export function rastgele(tohum) { // mulberry32
@@ -99,8 +108,7 @@ export function ilerlet(c, dt, ayar) {
   ax = (ax + k2[2]) / 2; ay = (ay + k2[3]) / 2; const bx = (k1[0] + k2[0]) / 2, by = (k1[1] + k2[1]) / 2;
   c.qx = q0x + ax * g - ay * k; c.qy = q0y + ay * g + ax * k; c.ux = u0x + ax * p - ay * q; c.uy = u0y + ay * p + ax * q;
   c.x += c.vx * dt + bx * dt * dt / 2; c.y += c.vy * dt + by * dt * dt / 2; c.vx += bx * dt; c.vy += by * dt;
-  const Re = Math.max(W * c.R * c.R / 1.5e-5, 1), Cm = Math.max(3.87 / Math.sqrt(Re), 0.146 * Re ** -0.2);
-  const fren = (k1[5] + k2[5]) / 2 + 0.5 * ayar.hava.ro * W * W * c.R ** 5 * Cm * ayar.hava.sekil + (c.ekTork || 0) - yon * (k1[4] + k2[4]) / 2;
+  const fren = (k1[5] + k2[5]) / 2 + havaTorku(c.hava, ayar.hava.ro, W) - yon * (k1[4] + k2[4]) / 2;
   c.w = yon * Math.max(0, W - fren / c.Iz * dt); c.th += c.w * dt;
 }
 
