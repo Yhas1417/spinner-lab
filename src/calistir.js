@@ -28,8 +28,8 @@ if (!isMainThread) {
     json.push({ a: T[i].ad, b: T[j].ad, aKazandi: a, bKazandi: b, berabere: n - a - b, arenaDisi: dis, maclar: s });
   }
   const sira = T.map((t, i) => [t, puan[i] / (n * (T.length - 1)) * 100]).sort((x, y) => y[1] - x[1]);
-  const md = ['# Topaç çarpışma sonuçları', '', `Her eşleşmede ${n} maç, tohum ${ayar.tohum}.`, '', '## Sıralama', '', '| Topaç | Kazanma | Kütle | I_z | Çap | Fırlatma | Min. devir | Yön |', '|---|---|---|---|---|---|---|---|',
-    ...sira.map(([t, p]) => `| ${temiz(t.ad)} | ${f(p)} % | ${f(t.m * 1e3)} g | ${f(t.Iz * 1e7)} g·cm² | ${f(Math.max(...isler.flatMap(x => [x.A, x.B]).filter(x => x.ad === t.ad).map(x => x.R)) * 2e3)} mm | ${f(rpm(t.w0), 0)} rpm | ${f(rpm(minDevir(t)), 0)} rpm | ${t.yon === 'sag' ? 'sağ' : 'sol'} |`),
+  const md = ['# Topaç çarpışma sonuçları', '', `Her eşleşmede ${n} maç, tohum ${ayar.tohum}.`, '', '## Sıralama', '', '| Topaç | Kazanma | Kütle | I_z | Çap | Fırlatma | Min. devir | Uç yarıçapı | Uç μ | Yön |', '|---|---|---|---|---|---|---|---|---|---|',
+    ...sira.map(([t, p]) => `| ${temiz(t.ad)} | ${f(p)} % | ${f(t.m * 1e3)} g | ${f(t.Iz * 1e7)} g·cm² | ${f(Math.max(...isler.flatMap(x => [x.A, x.B]).filter(x => x.ad === t.ad).map(x => x.R)) * 2e3)} mm | ${f(rpm(t.w0), 0)} rpm | ${f(rpm(minDevir(t)), 0)} rpm | ${f(t.ucR * 1e3, 2)} mm | ${f(t.ucMu, 2)} | ${t.yon === 'sag' ? 'sağ' : 'sol'} |`),
     '', '## Eşleşmeler', '', `Kazanan, rakibinden sonra ${f(ayar.beraberlik, 0)} saniye içinde devrilir ya da durursa maç berabere sayılır.`, '', '| Maç (A – B) | A kazandı (%95 aralık) | B kazandı | Berabere | Arena dışı biten | Ort. süre | Ort. çarpışma | Çarpışmada kaybolan | En büyük yatma A / B | Yere değme A / B |', '|---|---|---|---|---|---|---|---|---|---|', ...satir, '',
     ...T.filter(t => t.acik).map(t => `> ⚠️ ${temiz(t.ad)}: STL kapalı görünmüyor, kütle hatalı olabilir.`),
     ...T.filter(t => Math.abs(t.w0) < minDevir(t)).map(t => `> ⚠️ ${temiz(t.ad)}: fırlatma devri minimum devrin altında.`),

@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { stlOku, kutleOzellikleri, profil, katmanlar, yerAcisi } from '../src/stl.js'; import { itme, enerji, mac, temas, ilerlet, rastgele, TAU, G } from '../src/fizik.js'; import { giydir } from '../src/hazirla.js';
+import { stlOku, kutleOzellikleri, profil, katmanlar, yerAcisi, ucYaricapi } from '../src/stl.js'; import { itme, enerji, mac, temas, ilerlet, rastgele, TAU, G } from '../src/fizik.js'; import { giydir, ayarOku } from '../src/hazirla.js'; import { ucSurtunmesi, ciftSurtunmesi } from '../src/surtunme.js';
 const yakin = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`);
 // n kenarlı prizma, r(açı) mm
 function prizma(r, h, n = 360) { const o = [], P = (i, z) => { const a = i / n * TAU, R = r(a); return [R * Math.cos(a), R * Math.sin(a), z]; };
@@ -21,6 +21,21 @@ test('disk: kütle, eylemsizlik ve dış hat formülle uyuşur', () => {
 test('metin ve ikili STL aynı okunur, bozuk dosya reddedilir', () => {
   const b = Buffer.alloc(134); b.writeUInt32LE(1, 80); [0, 0, 0, 1, 0, 0, 0, 1, 0].forEach((v, i) => b.writeFloatLE(v, 96 + i * 4));
   assert.deepEqual(stlOku(b), stlOku(Buffer.from('solid\nvertex 0 0 0\nvertex 1 0 0\nvertex 0 1 0'))); assert.throws(() => stlOku(Buffer.from('bozuk')));
+});
+test('uç yarıçapı düz, konik ve yuvarlak uçta geometriyle uyuşur', () => {
+  yakin(ucYaricapi(prizma(() => 2.5, 10), 0, 0, 0.1), 2.5, 1e-3);
+  const donel = (r, n = 360) => { const o = []; for (let j = 0; j < r.length - 1; j++) for (let i = 0; i < n; i++) { const P = (k, q) => [r[q][0] * Math.cos(k / n * TAU), r[q][0] * Math.sin(k / n * TAU), r[q][1]]; o.push(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j), P(i + 1, j + 1), P(i, j + 1)); } return Float64Array.from(o.flat()); };
+  yakin(ucYaricapi(donel([[0, 0], [10, 5]]), 0, 0, 0.1), 0.2, 1e-3); // koni: r = 2z
+  const kure = donel(Array.from({ length: 400 }, (_, i) => { const a = i / 399 * Math.PI / 2; return [3 * Math.sin(a), 3 - 3 * Math.cos(a)]; }));
+  yakin(ucYaricapi(kure, 0, 0, 0.1), Math.sqrt(2 * 3 * 0.1 - 0.01), 2e-3);
+  const kayik = kure.map((v, i) => v + [5, -4, 7][i % 3]); yakin(ucYaricapi(kayik, 5, -4, 7.1), Math.sqrt(0.59), 2e-3);
+});
+test('sürtünme malzemeden bulunur, elle yazılan değer geçerlidir', () => {
+  yakin(ucSurtunmesi('PLA', 'Plastik (PS/ABS)', false), 0.3); yakin(ucSurtunmesi('POM (Delrin)', 'Cam', true), 0.15 * 0.8 * 0.1); yakin(ciftSurtunmesi(0.2, 0.8), 0.4);
+  const A = { ...topac(disli, -1), yuzMu: 0.3 }, B = { ...topac(duz, -1), yuzMu: 0.3 }, oto = { ...ayar, carpisma: { e: 0.5, mu: null } }, el = { ...ayar, carpisma: { e: 0.5, mu: 0.3 } };
+  assert.deepEqual(mac(A, B, oto, 3), mac(A, B, el, 3));
+  const { topaclar, ayar: y } = ayarOku(new URL('../ayar.json', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1').replaceAll('%20', ' ')); assert.equal(y.carpisma.mu, null);
+  for (const t of topaclar) { assert.ok(t.ucR > 1e-4 && t.ucR < 2e-3, `${t.ad} ${t.ucR}`); assert.equal(t.ucMu, 0.3); }
 });
 test('yükseklik sınırı dış hattı kırpar', () => {
   const alt = prizma(() => 10, 5), ust = prizma(() => 30, 5); for (let i = 2; i < ust.length; i += 3) ust[i] += 5;

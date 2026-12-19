@@ -7,12 +7,13 @@
     "egrilikYaricapi_mm": 500,
     "cikisHizi_m_s": 2.5,
     "duvarSekme": 0.5,
-    "duvarSurtunme": 0.2
+    "duvarSurtunme": 0.2,
+    "zemin": "Plastik (PS/ABS)"
   },
-  "carpisma": { "sekme": 0.5, "surtunme": 0.25 },
+  "carpisma": { "sekme": 0.5 },
   "hava": { "yogunluk_kg_m3": 1.2, "sekilCarpani": 1.6 },
   "firlatma": { "kuvvet_N": 30, "mesafe_cm": 30, "verim": 0.3, "devirSapmasi": 0.05, "hiz_m_s": 0.6, "yatma_derece": 3 },
-  "varsayilan": { "yogunluk_g_cm3": 1.24, "doluluk": 1, "yon": "sag", "ucYaricapi_mm": 0.3, "ucSurtunme": 0.3 },
+  "varsayilan": { "yogunluk_g_cm3": 1.24, "doluluk": 1, "yon": "sag", "malzeme": "PLA" },
   "topaclar": [
     { "ad": "Attack", "stl": "stl/attack.stl" },
     { "ad": "Balance", "stl": "stl/balance.stl" },

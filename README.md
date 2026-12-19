@@ -15,8 +15,10 @@ Bilgisayarda: `npm start` (sonuçlar `sonuc/` klasörüne yazılır), testler: `
 STL'yi `stl/` klasörüne koy, `ayar.json` içindeki `topaclar` listesine ekle:
 
 ```json
-{ "ad": "Yeni", "stl": "stl/yeni.stl", "yon": "sol", "ucYaricapi_mm": 2.5, "ucSurtunme": 0.3 }
+{ "ad": "Yeni", "stl": "stl/yeni.stl", "yon": "sol", "malzeme": "PLA" }
 ```
+
+**Uç ve sürtünme kendiliğinden bulunur.** Uç yarıçapı STL'den ölçülür (en alt noktanın 0,1 mm üstünde). Uç sürtünmesi `malzeme` ile `arena.zemin` seçiminden, topaçların birbirine sürtünmesi iki topacın malzemesinden hesaplanır (`src/surtunme.js` içindeki yaklaşık değerler). Uç başka malzemedense `ucMalzeme`, rulmanlıysa `"rulman": true` ekle. Ölçtüğün bir değer varsa `ucYaricapi_mm`, `ucSurtunme` ya da `carpisma.surtunme` yaz; o kullanılır.
 
 STL kapalı olmalı, birimi mm olmalı, Z yukarı bakmalı, uç en altta olmalı. Yazılmayan alanlar `varsayilan` bölümünden gelir. `doluluk`, baskının ortalama doluluk oranıdır (1 = tam dolu). `rpm` yazılırsa fırlatma hesabı yerine o devir kullanılır. `yon`: `sag` yukarıdan bakınca saat yönü, `sol` tersi.
 

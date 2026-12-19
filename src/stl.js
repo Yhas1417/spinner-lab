@@ -82,6 +82,22 @@ export function katmanlar(t, merkez, zmin, z1, K = 8) {
   return o;
 }
 
+// Ucun genişliği: en alt noktadan UC_DERINLIK (mm) yukarısına kadar, dönme ekseninden en uzak nokta (mm).
+// Tam en alt nokta bir noktadır; baskı katmanı ve aşınma ucu yaklaşık bu kadar düzleştirir.
+export const UC_DERINLIK = 0.1;
+export function ucYaricapi(t, x0, y0, zust) {
+  let r2 = 0; const bak = (x, y) => { const q = (x - x0) ** 2 + (y - y0) ** 2; if (q > r2) r2 = q; };
+  for (let i = 0; i < t.length; i += 9) {
+    if (t[i + 2] > zust && t[i + 5] > zust && t[i + 8] > zust) continue;
+    for (let k = 0; k < 9; k += 3) {
+      const a = i + k, b = i + (k + 3) % 9, za = t[a + 2], zb = t[b + 2];
+      if (za <= zust) bak(t[a], t[a + 1]);
+      if ((za <= zust) !== (zb <= zust)) { const s = (zust - za) / (zb - za); bak(t[a] + s * (t[b] - t[a]), t[a + 1] + s * (t[b + 1] - t[a + 1])); }
+    }
+  }
+  return Math.sqrt(r2);
+}
+
 // Yatınca yere ilk değen kenar: açı (rad) ve eksenden uzaklığı (m). Uç bölgesi sayılmaz.
 export function yerAcisi(t, merkez, zmin) {
   let R = 0, en = 1.2, r0 = 0; const n = t.length;

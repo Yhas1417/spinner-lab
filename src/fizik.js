@@ -1,5 +1,6 @@
 // İki topacın maç simülasyonu. Birimler SI.
 // x, y: ağırlık merkezi; th, w: dönüş; (qx, qy): eksenin yatay bileşeni (yatma, sin açı); (ux, uy): yatma hızı.
+import { ciftSurtunmesi } from './surtunme.js';
 export const G = 9.81, TAU = 2 * Math.PI;
 export const rpm = w => Math.abs(w) * 60 / TAU;
 
@@ -146,7 +147,7 @@ export function macKur(tA, tB, ayar, tohum) {
       th: rnd() * TAU, w: t.w0 * sap(f.sapma), wmin: minDevir(t), ux: 0, uy: 0, yerSure: 0, yerVurus: 0, enQ: 0 };
   });
   for (const c of C) { const q = Math.sin((f.yatma || 0) * Math.PI / 180) * Math.sqrt(rnd()), a = rnd() * TAU; c.qx = q * Math.cos(a); c.qy = q * Math.sin(a); }
-  return { C, ayar, e: ayar.carpisma.e * sap(0.1), mu: ayar.carpisma.mu * sap(0.1), t: 0, son: -1, vurus: 0, kayip: 0, enB: 0, temas: null, aday: null, bas: C.map(c => rpm(c.w)), sonuc: null };
+  return { C, ayar, e: ayar.carpisma.e * sap(0.1), mu: (ayar.carpisma.mu ?? ciftSurtunmesi(tA.yuzMu, tB.yuzMu)) * sap(0.1), t: 0, son: -1, vurus: 0, kayip: 0, enB: 0, temas: null, aday: null, bas: C.map(c => rpm(c.w)), sonuc: null };
 }
 
 export function macAdim(m) {

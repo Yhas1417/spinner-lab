@@ -107,6 +107,11 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
 .brpm i{display:block;height:8px}
 .kz{display:flex;height:44px;margin:18px 0 8px;font-weight:800;color:#fff;overflow:hidden}
 .kz div{display:flex;align-items:center;padding:0 10px;overflow:hidden;white-space:nowrap}
+.kl{display:grid;gap:0}
+.kr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
+.kr b{font-size:18px;overflow-wrap:anywhere}
+.kr span{color:var(--mut);font-size:14px;flex:1 1 220px}
+.slot .bar select{min-height:44px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -162,6 +167,14 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
   <div class="parts" id="parts"></div>
 </section>
 
+<section id="kayitlar">
+  <h2>Kayıtlı topaçlar</h2>
+  <div class="bar" style="align-items:end"><label style="flex:0 1 320px">Topacın adı<input id="kAd" maxlength="80" autocomplete="off"></label><button class="pri" id="kKaydet">Topacı kaydet</button></div>
+  <div class="status" id="kDurum" role="status" hidden></div>
+  <div class="kl" id="kListe"></div>
+  <p class="bnot" style="margin-top:12px">Parçalar, malzeme, dönme yönü ve uç ayarları birlikte kaydedilir. Kayıtlar yalnızca bu tarayıcıda durur; site verilerini silersen kaybolur.</p>
+</section>
+
 <section>
   <h2>Fırlatma ve dönüş süresi</h2>
   <div class="cols">
@@ -187,19 +200,18 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
       <label style="font-size:13px" id="lnote"></label>
       <h3>Sürtünme</h3>
       <div class="two">
-        <label>Uç şekli<select id="tip"></select></label>
-        <label>Temas yarıçapı (mm)<input type="number" id="rc" min="0" step="0.1"></label>
-      </div>
-      <div class="two">
         <label>Uç malzemesi<select id="tmat"></select></label>
-        <label>Arena zemini<select id="surf"></select></label>
+        <label>Uç tipi<select id="tip"><option value="fix">Sabit</option><option value="bear">Rulmanlı (serbest dönen)</option></select></label>
       </div>
       <div class="two">
-        <label>Sürtünme katsayısı μ<input type="number" id="mu" min="0" step="0.01"></label>
+        <label>Arena zemini<select id="surf"></select></label>
         <label>Ek sürtünme torku (µN·m)<input type="number" id="tx" min="0" step="1"></label>
       </div>
-      <label class="chk" style="font-size:14px"><input type="checkbox" id="mumanual"> μ’yü elle gir (malzeme eşleşmesini yok say)</label>
-      <label style="font-size:13px">μ, uç malzemesi ile zemin eşleşmesinden hesaplanır; rulmanlı uçta sürtünme 10’da 1’e iner. Ek tork; rulman içi sürtünme, eksen boşluğu ya da yalpalama kaybı için sabit bir değerdir.</label>
+      <div class="two">
+        <label>Uç yarıçapı (mm, boş = STL’den)<input type="number" id="rc" min="0" step="0.1"></label>
+        <label>Sürtünme μ (boş = otomatik)<input type="number" id="mu" min="0" step="0.01"></label>
+      </div>
+      <label style="font-size:13px">Uç yarıçapı STL’den, en alt noktanın 0,1 mm üstünden ölçülür. μ, uç malzemesi ile arena zemininden hesaplanır; rulmanlı uçta 10’da 1’e iner. Ölçtüğün bir değer varsa kutuya yaz, silersen yine otomatik olur. Ek tork; rulman içi sürtünme, eksen boşluğu ya da yalpalama kaybı için sabit bir değerdir.</label>
       <h3>Hava</h3>
       <div class="two">
         <label>Şekil / pürüzlülük çarpanı<input type="number" id="shape" min="0.5" step="0.1"></label>
@@ -216,7 +228,7 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
 
 <section id="carpisma">
   <h2>Çarpışma</h2>
-  <p class="bnot">İki topacı seç, maçı canlı izle ya da yüzlerce maç yapıp kazanma oranına bak. Fırlatıcı, ek sürtünme ve hava ayarları yukarıdaki bölümden alınır; ucun μ değerini her topaç için ayrı girersin. Arenada beyaz çizgi, topacın uçtan tepeye eksenidir: uzadıkça topaç daha çok yatıyordur.</p>
+  <p class="bnot">İki topacı seç, maçı canlı izle ya da yüzlerce maç yapıp kazanma oranına bak. Fırlatıcı, arena zemini, ek sürtünme ve hava ayarları yukarıdaki bölümden alınır. Uç yarıçapı STL’den ölçülür, sürtünme malzemeden hesaplanır. Arenada beyaz çizgi, topacın uçtan tepeye eksenidir: uzadıkça topaç daha çok yatıyordur.</p>
   <div class="slots" id="slots"></div>
   <div class="cols bt">
     <div>
@@ -227,7 +239,7 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
         </div>
         <div class="two">
           <label>Sekme katsayısı (0–0,9)<input type="number" id="bE" min="0" max="0.9" step="0.05"></label>
-          <label>Topaçlar arası sürtünme<input type="number" id="bM" min="0" step="0.05"></label>
+          <label>Topaçlar arası μ (boş = otomatik)<input type="number" id="bM" min="0" step="0.05"></label>
         </div>
         <div class="two">
           <label>Fırlatma yatması, en çok (°)<input type="number" id="bY" min="0" max="15" step="1"></label>
@@ -263,7 +275,8 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
       <li><b>Kütle özellikleri</b> üçgen ağdan, her üçgen ile orijin arasındaki işaretli tetrahedronların integrali alınarak tam olarak hesaplanır (hacim, ağırlık merkezi, eylemsizlik tensörü). STL kapalı (su geçirmez) olmalıdır; açık yüzeyler hatalı sonuç verir. Üst üste binen parçaların hacmi iki kez sayılır.</li>
       <li><b>Dönme ekseni</b> dikey (Z) eksendir ve ağırlık merkezinden geçer. Uç noktası modelin en alt noktasıdır; <i>h</i> ağırlık merkezinin uca olan yüksekliğidir.</li>
       <li><b>Minimum kararlı devir</b> “uyuyan topaç” koşulundan gelir: <code>ω² &gt; 4·m·g·h·I_uç / I_z²</code>. Burada I_uç, uç noktasına göre devrilme eksenindeki eylemsizliktir (I_t + m·h²). Bunun altında topaç yalpalayıp devrilir.</li>
-      <li><b>Yavaşlama</b> iki tork ile sayısal olarak hesaplanır: uç sürtünmesi <code>τ = (2/3)·μ·m·g·r + ek tork</code> (μ = uç malzemesi katsayısı × zemin çarpanı; rulmanlı uçta ×0,1) ve hava direnci <code>τ = ½·ρ·ω²·R⁵·C_m·k</code>; dönen disk için C_m = max(3,87/√Re, 0,146·Re<sup>−0,2</sup>), k şekil çarpanıdır. Tahmini dönüş süresi, devrin minimum kararlı devrin altına düştüğü andır.</li>
+      <li><b>Yavaşlama</b> iki tork ile sayısal olarak hesaplanır: uç sürtünmesi <code>τ = (2/3)·μ·m·g·r + ek tork</code> (μ = uç malzemesi katsayısı × zemin çarpanı, yaklaşık tablo değerleri; rulmanlı uçta ×0,1; r = STL’nin en alt noktasından 0,1 mm yukarıdaki en geniş yarıçap: baskı katmanı ve aşınma ucu yaklaşık bu kadar düzleştirir) ve hava direnci <code>τ = ½·ρ·ω²·R⁵·C_m·k</code>; dönen disk için C_m = max(3,87/√Re, 0,146·Re<sup>−0,2</sup>), k şekil çarpanıdır. Tahmini dönüş süresi, devrin minimum kararlı devrin altına düştüğü andır.</li>
+      <li><b>Topaçlar arası sürtünme</b>, iki topacın malzeme katsayılarının geometrik ortalamasıdır: <code>μ = √(μ₁·μ₂)</code>.</li>
       <li>Çarpışma, arena eğimi, yalpalama sırasında artan sürtünme ve uç aşınması dahil değildir; sonuçlar tasarımları <b>karşılaştırmak</b> için en güvenilirdir.</li>
       <li><b>Fırlatıcı</b>: çekme işi <code>W = F·L</code> ya da <code>W = P·t</code>; topağa aktarılan enerji <code>E = η·W</code>, başlangıç açısal hızı <code>ω = √(2E / I_z)</code>. Verim, ipin/dişlinin kayıplarını ve fırlatıcının kendi dönen parçalarına giden enerjiyi kapsar (tipik %20–50). Devir sınırı, dişli oranının izin verdiği en yüksek devirdir.</li>
       <li><b>Dönme yönü</b> eylemsizliği, minimum devri ve süreyi değiştirmez; açısal momentumun ve presesyonun yönünü belirler. Savaşta karşı yönde dönen topaçla temasta yön önemlidir.</li>
@@ -277,6 +290,15 @@ button.pri:disabled,button.pri:disabled:hover{background:var(--red);color:#fff}
 <script id="fizikKod">
 /* Topac Carpisma/src içindeki kodun aynısı */
 const FIZIK=(()=>{
+// Yaklaşık kuru kayma sürtünmesi değerleri: malzemenin düz plastik (PS/ABS) üstündeki katsayısı ve zeminin çarpanı.
+const MALZEME = { 'PLA': 0.30, 'ABS': 0.30, 'PETG': 0.30, 'Reçine (SLA)': 0.35, 'Naylon PA12': 0.22, 'POM (Delrin)': 0.15, 'TPU / kauçuk': 0.80,
+  'Alüminyum': 0.30, 'Çinko alaşım (zamak)': 0.25, 'Çelik': 0.20, 'Pirinç': 0.25, 'Tungsten': 0.20, 'Polikarbonat': 0.28, 'Seramik': 0.12 };
+const ZEMIN = { 'Plastik (PS/ABS)': 1.0, 'Polikarbonat': 0.95, 'Cam': 0.8, 'Ahşap': 1.3, 'Karton / kağıt': 1.5, 'Masa (laminat)': 1.1 };
+const RULMAN = 0.1; // rulmanlı uç sürtünmeyi 10'da 1'e indirir
+const ucSurtunmesi = (malzeme, zemin, rulman) => (MALZEME[malzeme] ?? 0.3) * (ZEMIN[zemin] ?? 1) * (rulman ? RULMAN : 1);
+// İki topacın birbirine sürtünmesi: yüzey katsayılarının geometrik ortalaması.
+const ciftSurtunmesi = (a, b) => Math.sqrt(a * b);
+
 // İşaretli tetrahedron integrali. Çıktı SI: kg, m, kg·m².
 function kutleOzellikleri(t, yogunluk_g_cm3) {
   let V = 0, zmin = Infinity; const M = [0, 0, 0], S = [0, 0, 0], alan = [0, 0, 0]; let alanTop = 0;
@@ -345,6 +367,22 @@ function katmanlar(t, merkez, zmin, z1, K = 8) {
   return o;
 }
 
+// Ucun genişliği: en alt noktadan UC_DERINLIK (mm) yukarısına kadar, dönme ekseninden en uzak nokta (mm).
+// Tam en alt nokta bir noktadır; baskı katmanı ve aşınma ucu yaklaşık bu kadar düzleştirir.
+const UC_DERINLIK = 0.1;
+function ucYaricapi(t, x0, y0, zust) {
+  let r2 = 0; const bak = (x, y) => { const q = (x - x0) ** 2 + (y - y0) ** 2; if (q > r2) r2 = q; };
+  for (let i = 0; i < t.length; i += 9) {
+    if (t[i + 2] > zust && t[i + 5] > zust && t[i + 8] > zust) continue;
+    for (let k = 0; k < 9; k += 3) {
+      const a = i + k, b = i + (k + 3) % 9, za = t[a + 2], zb = t[b + 2];
+      if (za <= zust) bak(t[a], t[a + 1]);
+      if ((za <= zust) !== (zb <= zust)) { const s = (zust - za) / (zb - za); bak(t[a] + s * (t[b] - t[a]), t[a + 1] + s * (t[b + 1] - t[a + 1])); }
+    }
+  }
+  return Math.sqrt(r2);
+}
+
 // Yatınca yere ilk değen kenar: açı (rad) ve eksenden uzaklığı (m). Uç bölgesi sayılmaz.
 function yerAcisi(t, merkez, zmin) {
   let R = 0, en = 1.2, r0 = 0; const n = t.length;
@@ -356,6 +394,7 @@ function yerAcisi(t, merkez, zmin) {
 
 // İki topacın maç simülasyonu. Birimler SI.
 // x, y: ağırlık merkezi; th, w: dönüş; (qx, qy): eksenin yatay bileşeni (yatma, sin açı); (ux, uy): yatma hızı.
+
 const G = 9.81, TAU = 2 * Math.PI;
 const rpm = w => Math.abs(w) * 60 / TAU;
 
@@ -502,7 +541,7 @@ function macKur(tA, tB, ayar, tohum) {
       th: rnd() * TAU, w: t.w0 * sap(f.sapma), wmin: minDevir(t), ux: 0, uy: 0, yerSure: 0, yerVurus: 0, enQ: 0 };
   });
   for (const c of C) { const q = Math.sin((f.yatma || 0) * Math.PI / 180) * Math.sqrt(rnd()), a = rnd() * TAU; c.qx = q * Math.cos(a); c.qy = q * Math.sin(a); }
-  return { C, ayar, e: ayar.carpisma.e * sap(0.1), mu: ayar.carpisma.mu * sap(0.1), t: 0, son: -1, vurus: 0, kayip: 0, enB: 0, temas: null, aday: null, bas: C.map(c => rpm(c.w)), sonuc: null };
+  return { C, ayar, e: ayar.carpisma.e * sap(0.1), mu: (ayar.carpisma.mu ?? ciftSurtunmesi(tA.yuzMu, tB.yuzMu)) * sap(0.1), t: 0, son: -1, vurus: 0, kayip: 0, enB: 0, temas: null, aday: null, bas: C.map(c => rpm(c.w)), sonuc: null };
 }
 
 function macAdim(m) {
@@ -540,7 +579,7 @@ function mac(tA, tB, ayar, tohum, kayit) {
 }
 
 const giydir = (t, kat) => { const en = kat.reduce((a, b) => (b.R > a.R ? b : a)); return { ...t, kat, R: en.R, Rz: en.z, boy: t.ust * 1e-3 }; };
-return{kutleOzellikleri,katmanlar,yerAcisi,giydir,macKur,macAdim,mac,minDevir,rpm,yatma};
+return{kutleOzellikleri,katmanlar,yerAcisi,ucYaricapi,UC_DERINLIK,MALZEME,ZEMIN,RULMAN,ucSurtunmesi,ciftSurtunmesi,giydir,macKur,macAdim,mac,minDevir,rpm,yatma};
 })();
 </script>
 
@@ -553,11 +592,14 @@ const G=9.81,TAU=2*Math.PI;
 const MATS=[['PLA',1.24],['ABS',1.04],['PETG',1.27],['Reçine (SLA)',1.15],['Naylon PA12',1.01],['POM (Delrin)',1.41],['TPU / kauçuk',1.21],['Alüminyum',2.70],['Çinko alaşım (zamak)',6.6],['Çelik',7.85],['Pirinç',8.5],['Tungsten',19.25],['Özel',1.0]];
 const CUSTOM=MATS.length-1;
 const PAL=['#e4002b','#2563c9','#f2a900','#1f9e6e','#7a5cff','#8a8a8a','#e06a1b','#0aa5b8'];
-const TIPS={sharp:['Sivri',0.3,1],ball:['Bilye (yuvarlak)',1.0,1],flat:['Düz',2.5,1],wide:['Geniş düz',4.5,1],bear:['Rulmanlı (serbest dönen)',0.5,0.1],custom:['Özel',null,1]};
-const TMAT=[['POM (Delrin)',0.15],['ABS',0.30],['PLA',0.30],['Polikarbonat',0.28],['Naylon',0.22],['Çelik / metal',0.20],['Seramik',0.12],['Kauçuk / TPU',0.80]];
-const SURF=[['Plastik arena (PS/ABS)',1.0],['Polikarbonat arena',0.95],['Cam',0.8],['Ahşap',1.3],['Karton / kağıt',1.5],['Masa (laminat)',1.1]];
-const S={lmode:'force',lF:30,lL:30,lP:30,lt:0.25,leta:30,lmax:0,rpm:8000,dir:'R',tip:'sharp',rc:0.3,tmat:0,surf:0,mu:0.15,mumanual:false,tx:0,shape:1.6,rhoa:1.2,unit:1,up:'z',mat:0,rho:1.24,bt:{R:380,C:2.5,E:0.5,M:0.25,N:200,Y:3,S:5},sl:[0,1].map(()=>({mat:0,rho:1.24,dir:'R',rc:0.3,mu:0.3,rpm:0}))};
-const muEff=()=>S.mumanual?S.mu:TMAT[S.tmat][1]*SURF[S.surf][1]*(TIPS[S.tip][2]);
+const TMAT=Object.entries(FIZIK.MALZEME);
+const SURF=Object.entries(FIZIK.ZEMIN);
+const S={lmode:'force',lF:30,lL:30,lP:30,lt:0.25,leta:30,lmax:0,rpm:8000,dir:'R',tip:'fix',rc:null,tmat:-1,surf:0,mu:null,tx:0,shape:1.6,rhoa:1.2,unit:1,up:'z',mat:0,rho:1.24,bt:{R:380,C:2.5,E:0.5,M:null,N:200,Y:3,S:5},sl:[0,1].map(()=>({mat:0,rho:1.24,dir:'R',tmat:-1,tip:'fix',rc:null,mu:null,rpm:0}))};
+// x: S ya da S.sl[i]. tmat -1: uç, topaçla aynı malzeme
+const ucMalz=x=>x.tmat>=0?TMAT[x.tmat][0]:MATS[x.mat][0];
+const muOto=x=>FIZIK.ucSurtunmesi(ucMalz(x),SURF[S.surf][0],x.tip==='bear');
+const muEff=x=>x.mu??muOto(x);
+const tmatOpt=v=>`<option value="-1"${v<0?' selected':''}>Topaçla aynı</option>`+TMAT.map((m,i)=>`<option value="${i}"${i==v?' selected':''}>${esc(m[0])}</option>`).join('');
 let parts=[],uid=1,R=null,SIM=null;
 
 /* ---------- geometri ---------- */
@@ -674,12 +716,13 @@ function calc(){
     const x=t[i]+o[0]-c[0],y=t[i+1]+o[1]-c[1],r=x*x+y*y;if(r>rmax)rmax=r;
     if(t[i+2]+o[2]<zmin+0.05){tx+=x+c[0];ty+=y+c[1];tn++}}}
   rmax=Math.sqrt(rmax);tx/=tn;ty/=tn;
+  const rUc=Math.max(...vp.map(p=>FIZIK.ucYaricapi(p.base,c[0]-p.off[0],c[1]-p.off[1],zmin+FIZIK.UC_DERINLIK-p.off[2])));
   const h=c[2]-zmin,e=Math.hypot(c[0]-tx,c[1]-ty);
   const Itip=It+M*h*h;
   const mS=M/1000,IzS=Iz*1e-9,ItipS=Itip*1e-9,hS=h/1000;
   const wmin=Math.sqrt(4*mS*G*hS*ItipS)/IzS;
   const P2=Math.hypot(Ixz,Iyz),tilt=P2<1e-6*Iz?0:0.5*Math.atan2(2*P2,Math.abs(Iz-It))*180/Math.PI;
-  return{M,V,c,Iz,Ix,Iy,It,Itip,Ixz,Iyz,zmin,zmax,H:zmax-zmin,rmax,h,e,tip:[tx,ty],wmin,rpmMin:wmin*60/TAU,tilt,each,mS,IzS,ItipS,hS,flip:vp.some(p=>p.mo.f<0)};
+  return{M,V,c,Iz,Ix,Iy,It,Itip,Ixz,Iyz,zmin,zmax,H:zmax-zmin,rmax,rUc,h,e,tip:[tx,ty],wmin,rpmMin:wmin*60/TAU,tilt,each,mS,IzS,ItipS,hS,flip:vp.some(p=>p.mo.f<0)};
 }
 let LA=null;
 function launch(r){
@@ -694,7 +737,7 @@ function launch(r){
 }
 function simulate(r){
   const I=r.IzS,m=r.mS,Rr=r.rmax/1000,nu=1.5e-5;
-  const mu=muEff(),N=m*G,tauF=(2/3)*mu*N*S.rc/1000+S.tx*1e-6;
+  const mu=muEff(S),N=m*G,tauF=(2/3)*mu*N*(S.rc??r.rUc)/1000+S.tx*1e-6;
   const tauA=w=>{if(w<=0||Rr<=0)return 0;const Re=Math.max(w*Rr*Rr/nu,1),Cm=Math.max(3.87/Math.sqrt(Re),0.146*Math.pow(Re,-0.2));return 0.5*S.rhoa*w*w*Rr**5*Cm*S.shape};
   const w0=S.rpm*TAU/60;let w=w0,t=0,tS=w0<r.wmin?0:null,pts=[[0,S.rpm]],EF=0,EA=0;
   for(let k=0;k<200000&&w>0&&t<3600;k++){
@@ -713,7 +756,7 @@ function simulate(r){
 function msg(t,bad){const s=$('#status');s.textContent=t;s.classList.toggle('bad',!!bad)}
 const fmtT=t=>t==null?'—':!Number.isFinite(t)?'∞':t>=120?`${nf(t/60,1)} dk`:`${nf(t,1)} s`;
 function update(){
-  R=calc();dirty=true;
+  R=calc();dirty=true;syncMu();
   parts.forEach(p=>{const el=$('#pm'+p.id);if(el&&p.mo)el.textContent=`${nf(p.mo.V/1000,2)} cm³ · ${nf(p.mo.V*S.rho/1000,2)} g`});
   if(!R){['#k-m','#k-i','#k-r','#k-t','#k-im','#k-d'].forEach(s=>$(s).textContent='—');$('#k-w').textContent='';
     $('#ptab').innerHTML='';$('#rtab').innerHTML='';$('#sres').innerHTML='';$('#chart').innerHTML='';SIM=null;
@@ -778,7 +821,8 @@ function update(){
   row('Dönme yönü',S.dir==='R'?'Sağ':'Sol','',S.dir==='R'?'Yukarıdan bakınca saat yönü; açısal momentum aşağı (−z) bakar':'Yukarıdan bakınca saat yönü tersi; açısal momentum yukarı (+z) bakar')+
   row('Presesyon yönü',S.dir==='R'?'Saat yönü':'Saat yönü tersi','','Yavaş presesyon dönüşle aynı yöndedir')+
   g('Sürtünme')+
-  row('Etkin sürtünme katsayısı μ',nf(SIM.mu,3),'',S.mumanual?'Elle girildi':`${esc(TMAT[S.tmat][0])} uç · ${esc(SURF[S.surf][0])}${S.tip==='bear'?' · rulman ×0,1':''}`)+
+  row('Etkin sürtünme katsayısı μ',nf(SIM.mu,3),'',S.mu!=null?'Elle girildi':`${esc(ucMalz(S))} uç · zemin: ${esc(SURF[S.surf][0])}${S.tip==='bear'?' · rulman ×0,1':''}`)+
+  row('Uç yarıçapı',nf(S.rc??R.rUc,2),'mm',S.rc!=null?`Elle girildi; STL’den ölçülen ${nf(R.rUc,2)} mm`:'STL’den ölçüldü: en alt noktanın 0,1 mm üstünde')+
   row('Normal kuvvet',nf(SIM.N,4),'N','Uca binen ağırlık')+
   row('Uç sürtünme torku',nf(SIM.tauF*1e6,2),'µN·m',`(2/3)·μ·N·r${S.tx?' + ek tork':''}`)+
   row('Sürtünmenin yavaşlatması',nf(SIM.tauF/R.IzS*60/TAU,1),'rpm/s','Devirden bağımsız, sabit')+
@@ -791,7 +835,7 @@ function update(){
   '</tbody>';
   // dönüş özeti
   const lf=SIM.EF/(SIM.EF+SIM.EA)*100;
-  $('#sres').innerHTML=[['Kararlı dönüş',fmtT(SIM.tStable)],['Minimum devir',nf(R.rpmMin,0)+' rpm'],['Kararlılık payı',nf(w0/R.wmin,1)+' ×'],['Etkin μ',nf(SIM.mu,3)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+
+  $('#sres').innerHTML=[['Kararlı dönüş',fmtT(SIM.tStable)],['Minimum devir',nf(R.rpmMin,0)+' rpm'],['Kararlılık payı',nf(w0/R.wmin,1)+' ×'],['Uç yarıçapı',nf(S.rc??R.rUc,2)+' mm'],['Etkin μ',nf(SIM.mu,3)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')+
     `<div style="grid-column:1/-1"><span>Dönüş boyunca harcanan enerji: uç sürtünmesi ${nf(lf,0)} % · hava ${nf(100-lf,0)} %</span><div class="loss"><i style="width:${lf}%;background:var(--ink)"></i><i style="width:${100-lf}%;background:var(--red)"></i></div></div>`;
   drawChart();save();
 }
@@ -816,21 +860,20 @@ function drawChart(){
 const ro=new ResizeObserver(()=>drawChart());ro.observe($('#chart'));
 
 /* ---------- ayarlar ---------- */
-$('#tip').innerHTML=Object.entries(TIPS).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
-$('#tmat').innerHTML=TMAT.map((m,i)=>`<option value="${i}">${m[0]} · μ ${nf(m[1],2)}</option>`).join('');
+$('#tmat').innerHTML=tmatOpt(-1);
 $('#surf').innerHTML=SURF.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');
-function syncMu(){$('#mu').disabled=!S.mumanual;if(!S.mumanual){S.mu=+muEff().toFixed(3);$('#mu').value=S.mu}}
+function syncMu(){$('#mu').placeholder=nf(muOto(S),3);$('#rc').placeholder=R?nf(R.rUc,2):'STL yükle'}
 function dirLabel(){$('#dirl').textContent=S.dir==='R'?'↻ Sağ dönüş':'↺ Sol dönüş'}
 function syncL(){$('.set').dataset.lm=S.lmode;$('#rpm').disabled=S.lmode!=='rpm'}
 ['lF','lL','lP','lt','leta','lmax'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!(v>=0))return;S[k]=k==='leta'?Math.min(100,Math.max(1,v)):v;update()}));
 $('#lmode').addEventListener('input',e=>{S.lmode=e.target.value;syncL();update()});
-function syncSet(){['lmode','lF','lL','lP','lt','leta','lmax'].forEach(k=>$('#'+k).value=S[k]);syncL();$('#dir').value=S.dir;$('#tmat').value=S.tmat;$('#surf').value=S.surf;$('#tx').value=S.tx;$('#mumanual').checked=S.mumanual;syncMu();dirLabel();$('#rpm').value=S.rpm;$('#tip').value=S.tip;$('#rc').value=S.rc;$('#mu').value=S.mu;$('#shape').value=S.shape;$('#rhoa').value=S.rhoa;$('#unit').value=S.unit;$('#up').value=S.up}
-['rpm','rc','mu','tx','shape','rhoa'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!(v>=0))return;S[k]=v;
-  if(k==='rc'){S.tip='custom';$('#tip').value='custom';syncMu()}update()}));
+function syncSet(){['lmode','lF','lL','lP','lt','leta','lmax'].forEach(k=>$('#'+k).value=S[k]);syncL();$('#dir').value=S.dir;$('#tmat').value=S.tmat;$('#surf').value=S.surf;$('#tx').value=S.tx;syncMu();dirLabel();$('#rpm').value=S.rpm;$('#tip').value=S.tip;$('#rc').value=S.rc??'';$('#mu').value=S.mu??'';$('#shape').value=S.shape;$('#rhoa').value=S.rhoa;$('#unit').value=S.unit;$('#up').value=S.up}
+['rpm','tx','shape','rhoa'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!(v>=0))return;S[k]=v;update()}));
+// boş kutu: otomatik değer
+['rc','mu'].forEach(k=>$('#'+k).addEventListener('input',e=>{const v=parseFloat(e.target.value);S[k]=v>=0?v:null;update()}));
 $('#dir').addEventListener('input',e=>{S.dir=e.target.value;dirLabel();update()});
-['tmat','surf'].forEach(k=>$('#'+k).addEventListener('input',e=>{S[k]=+e.target.value;syncMu();update()}));
-$('#mumanual').addEventListener('change',e=>{S.mumanual=e.target.checked;syncMu();update()});
-$('#tip').addEventListener('input',e=>{S.tip=e.target.value;const t=TIPS[S.tip];if(t[1]!=null){S.rc=t[1];$('#rc').value=S.rc}syncMu();update()});
+['tmat','surf'].forEach(k=>$('#'+k).addEventListener('input',e=>{S[k]=+e.target.value;update()}));
+$('#tip').addEventListener('input',e=>{S.tip=e.target.value;update()});
 $('#unit').addEventListener('input',e=>{S.unit=+e.target.value;save()});
 $('#up').addEventListener('input',e=>{S.up=e.target.value;save()});
 
@@ -923,19 +966,21 @@ const BRENK=['#e4002b','#2563c9'],slots=[null,null];
 let pCache=null,canli=null,isciler=[],aktif=0;
 function slotHTML(i){const s=S.sl[i],m=slots[i],o=(a,v)=>a.map((x,k)=>`<option value="${k}"${k==v?' selected':''}>${esc(x[0])}</option>`).join('');
   return `<div class="slot" data-i="${i}" style="--c:${BRENK[i]}"><h3>${m?esc(m.ad):`Topaç ${i+1}: seçilmedi`}</h3><p class="inf" id="bi${i}"></p>
-  <div class="bar"><label class="btn" for="bf${i}" style="color:inherit">STL seç</label><input type="file" id="bf${i}" data-k="file" accept=".stl" hidden><button data-a="lab">Laboratuvardakini al</button></div>
+  <div class="bar"><label class="btn" for="bf${i}" style="color:inherit">STL seç</label><input type="file" id="bf${i}" data-k="file" accept=".stl" hidden><button data-a="lab">Laboratuvardakini al</button><select id="bk${i}" data-k="kayit" aria-label="Kayıtlı topaç seç" style="width:auto;max-width:100%">${kayitOpt()}</select>${m?'<button data-a="kaydet">Kaydet</button>':''}</div>
   <div class="set"><div class="two"><label>Malzeme<select id="bs${i}mat" data-k="mat">${o(MATS,s.mat)}</select></label><label>Yoğunluk g/cm³<input type="number" id="bs${i}rho" data-k="rho" min="0.01" step="0.01" value="${s.rho}"></label></div>
   <div class="two"><label>Dönme yönü<select id="bs${i}dir" data-k="dir"><option value="R"${s.dir==='R'?' selected':''}>Sağ (saat yönü)</option><option value="L"${s.dir==='L'?' selected':''}>Sol (saat yönü tersi)</option></select></label><label>Devir (rpm, boş = fırlatıcıdan)<input type="number" id="bs${i}rpm" data-k="rpm" min="1" step="100" value="${s.rpm||''}"></label></div>
-  <div class="two"><label>Uç temas yarıçapı (mm)<input type="number" id="bs${i}rc" data-k="rc" min="0" step="0.1" value="${s.rc}"></label><label>Uç sürtünmesi μ<input type="number" id="bs${i}mu" data-k="mu" min="0" step="0.01" value="${s.mu}"></label></div></div></div>`}
+  <div class="two"><label>Uç malzemesi<select id="bs${i}tmat" data-k="tmat">${tmatOpt(s.tmat)}</select></label><label>Uç tipi<select id="bs${i}tip" data-k="tip"><option value="fix">Sabit</option><option value="bear"${s.tip==='bear'?' selected':''}>Rulmanlı</option></select></label></div>
+  <div class="two"><label>Uç yarıçapı (mm, boş = STL’den)<input type="number" id="bs${i}rc" data-k="rc" min="0" step="0.1" value="${s.rc??''}"></label><label>Uç μ (boş = otomatik)<input type="number" id="bs${i}mu" data-k="mu" min="0" step="0.01" value="${s.mu??''}"></label></div></div></div>`}
 function slotCiz(){$('#slots').innerHTML=[0,1].map(slotHTML).join('');slotBilgi()}
-const ozellik=ag=>{const k=FIZIK.kutleOzellikleri(ag,1);return{...k,...FIZIK.yerAcisi(ag,k.merkez,k.zmin)}};
+const ozellik=ag=>{const k=FIZIK.kutleOzellikleri(ag,1);return{...k,...FIZIK.yerAcisi(ag,k.merkez,k.zmin),rUc:FIZIK.ucYaricapi(ag,k.merkez[0],k.merkez[1],k.zmin+FIZIK.UC_DERINLIK)}};
 function topacYap(i){const m=slots[i],s=S.sl[i];if(!m)return null;
   if(!m.k)m.k=ozellik(m.ag);
   const k={...m.k};for(const a of['m','Iz','It','Iuc'])k[a]*=s.rho;
   let w;if(s.rpm>0)w=s.rpm*TAU/60;else if(S.lmode==='rpm')w=S.rpm*TAU/60;else{const W=S.lmode==='force'?S.lF*S.lL/100:S.lP*S.lt;w=Math.sqrt(2*W*S.leta/100/k.Iz);if(S.lmax>0)w=Math.min(w,S.lmax*TAU/60)}
-  return{...k,ad:m.ad,ust:m.ust,ucR:s.rc/1000,ucMu:s.mu,ekTork:S.tx*1e-6,w0:s.dir==='R'?-w:w}}
-function slotBilgi(){for(const i of[0,1]){const el=$('#bi'+i);if(!el)continue;const t=topacYap(i);
-  el.textContent=t?`${nf(t.m*1000,1)} g · I_z ${nf(t.Iz*1e7,1)} g·cm² · fırlatma ${nf(FIZIK.rpm(t.w0),0)} rpm · ${nf(Math.asin(t.yerQ)*180/Math.PI,0)}° yatınca yere değer${t.acik?' · STL kapalı görünmüyor, kütle hatalı olabilir':''}`:'STL seç, buraya bırak ya da yukarıda açık olan topacı al.'}
+  return{...k,ad:m.ad,ust:m.ust,ucR:(s.rc??k.rUc)/1000,ucMu:muEff(s),yuzMu:FIZIK.MALZEME[MATS[s.mat][0]]??0.3,ekTork:S.tx*1e-6,w0:s.dir==='R'?-w:w}}
+function slotBilgi(){const T=[0,1].map(topacYap);$('#bM').placeholder=T[0]&&T[1]?nf(FIZIK.ciftSurtunmesi(T[0].yuzMu,T[1].yuzMu),2):'';
+  for(const i of[0,1]){const el=$('#bi'+i);if(!el)continue;const t=T[i];$(`#bs${i}mu`).placeholder=nf(muOto(S.sl[i]),3);$(`#bs${i}rc`).placeholder=t?nf(t.rUc,2):'';
+  el.textContent=t?`${nf(t.m*1000,1)} g · I_z ${nf(t.Iz*1e7,1)} g·cm² · fırlatma ${nf(FIZIK.rpm(t.w0),0)} rpm · uç ${nf(t.ucR*1000,2)} mm, μ ${nf(t.ucMu,2)} · ${nf(Math.asin(t.yerQ)*180/Math.PI,0)}° yatınca yere değer${t.acik?' · STL kapalı görünmüyor, kütle hatalı olabilir':''}`:'STL seç, buraya bırak ya da yukarıda açık olan topacı al.'}
   const hazir=slots[0]&&slots[1];$('#bIzle').disabled=!hazir;$('#bCok').disabled=!hazir}
 function ciftYap(){const[a,b]=[0,1].map(topacYap);
   if(!pCache||pCache.a!==slots[0]||pCache.b!==slots[1]){const u=Math.min(a.ust,b.ust);pCache={a:slots[0],b:slots[1],p:[0,1].map(i=>FIZIK.katmanlar(slots[i].ag,slots[i].k.merkez,slots[i].k.zmin,u))}}
@@ -948,20 +993,22 @@ function btEski(){const v=canli||isciler.length||$('#bSonuc').innerHTML;isciDur(
   bMsg(slots[0]&&slots[1]?(v?'Ayarlar değişti, maçı yeniden başlat.':'Hazır.'):'Maç için iki topaç seç.')}
 function slotKoy(i,ad,ag){let u=-Infinity,z=Infinity;for(let k=2;k<ag.length;k+=3){if(ag[k]>u)u=ag[k];if(ag[k]<z)z=ag[k]}
   const m={ad,ag,ust:u-z};m.k=ozellik(ag);slots[i]=m;slotCiz();btEski()}
-async function slotDosya(i,f){if(!f)return;try{if(!/\.stl$/i.test(f.name))throw new Error('yalnızca .stl dosyaları okunur');slotKoy(i,f.name.replace(/\.stl$/i,''),yonlendir(parseSTL(await f.arrayBuffer())))}catch(e){bMsg(`${f.name}: ${e.message}`,true)}}
+async function slotDosya(i,f){if(!f)return;try{if(!/\.stl$/i.test(f.name))throw new Error('yalnızca .stl dosyaları okunur');{const ag=yonlendir(parseSTL(await f.arrayBuffer()));Object.assign(S.sl[i],{rc:null,mu:null});slotKoy(i,f.name.replace(/\.stl$/i,''),ag)}}catch(e){bMsg(`${f.name}: ${e.message}`,true)}}
+function birlestir(v){const ag=new Float32Array(v.reduce((n,p)=>n+p.base.length,0));let o=0;
+  for(const p of v){const ters=p.mo.f<0;for(let k=0;k<p.base.length;k+=9)for(let q=0;q<3;q++){const g=ters?2-q:q;for(let a=0;a<3;a++)ag[o+k+q*3+a]=p.base[k+g*3+a]+p.off[a]}o+=p.base.length}return ag}
 function slotLab(i){const v=parts.filter(p=>p.vis&&p.mo&&p.mo.V>0);if(!v.length){bMsg('Laboratuvarda açık topaç yok; önce yukarıdan STL yükle.',true);return}
-  const ag=new Float32Array(v.reduce((n,p)=>n+p.base.length,0));let o=0;
-  for(const p of v){const ters=p.mo.f<0;for(let k=0;k<p.base.length;k+=9)for(let q=0;q<3;q++){const g=ters?2-q:q;for(let a=0;a<3;a++)ag[o+k+q*3+a]=p.base[k+g*3+a]+p.off[a]}o+=p.base.length}
-  Object.assign(S.sl[i],{mat:S.mat,rho:S.rho,dir:S.dir,rc:S.rc,mu:+muEff().toFixed(4),rpm:0});slotKoy(i,v.map(p=>p.name).join(' + '),ag)}
-$('#slots').addEventListener('click',e=>{if(e.target.closest('[data-a=lab]'))slotLab(+e.target.closest('.slot').dataset.i)});
+
+  Object.assign(S.sl[i],{mat:S.mat,rho:S.rho,dir:S.dir,tmat:S.tmat,tip:S.tip,rc:S.rc,mu:S.mu,rpm:0});slotKoy(i,v.map(p=>p.name).join(' + '),birlestir(v))}
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const i=+b.closest('.slot').dataset.i;if(b.dataset.a==='lab')slotLab(i);else slotKaydet(i,b)});
 $('#slots').addEventListener('input',e=>{const k=e.target.dataset.k,i=+e.target.closest('.slot').dataset.i,s=S.sl[i];if(!k||k==='file')return;const v=e.target.value;
-  if(k==='dir')s.dir=v;else if(k==='mat'){s.mat=+v;if(s.mat!==CUSTOM){s.rho=MATS[s.mat][1];$(`#bs${i}rho`).value=s.rho}}
+  if(k==='kayit'){if(v)slotKayit(i,+v);return}
+  if(k==='dir'||k==='tip')s[k]=v;else if(k==='tmat')s.tmat=+v;else if(k==='rc'||k==='mu'){const x=parseFloat(v);s[k]=x>=0?x:null}else if(k==='mat'){s.mat=+v;if(s.mat!==CUSTOM){s.rho=MATS[s.mat][1];$(`#bs${i}rho`).value=s.rho}}
   else{const x=parseFloat(v);if(k==='rpm')s.rpm=x>0?x:0;else if(!(x>=0)||(k==='rho'&&!x))return;else{s[k]=x;if(k==='rho'&&Math.abs(MATS[s.mat][1]-x)>1e-9){s.mat=CUSTOM;$(`#bs${i}mat`).value=CUSTOM}}}btEski()});
 $('#slots').addEventListener('change',e=>{if(e.target.dataset.k==='file'){const f=e.target.files[0];slotDosya(+e.target.closest('.slot').dataset.i,f);e.target.value=''}});
 for(const[ad,ac]of[['dragover',1],['dragleave',0]])$('#slots').addEventListener(ad,e=>e.target.closest('.slot')?.classList.toggle('over',!!ac));
 $('#slots').addEventListener('drop',e=>{const s=e.target.closest('.slot');if(!s)return;e.preventDefault();e.stopPropagation();s.classList.remove('over');slotDosya(+s.dataset.i,e.dataTransfer.files[0])});
 const BALAN={bR:['R',100,2000],bC:['C',0.1,100],bE:['E',0,0.9],bM:['M',0,5],bN:['N',1,5000],bY:['Y',0,15],bS:['S',0,60]};
-Object.entries(BALAN).forEach(([id,[k,a,b]])=>$('#'+id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!(v>=a&&v<=b)){bMsg(`Bu değer ${nf(a,a%1?1:0)} ile ${nf(b,b%1?1:0)} arasında olmalı.`,true);return}S.bt[k]=k==='N'?Math.round(v):v;btEski()}));
+Object.entries(BALAN).forEach(([id,[k,a,b]])=>$('#'+id).addEventListener('input',e=>{if(k==='M'&&e.target.value===''&&!e.target.validity.badInput){S.bt.M=null;btEski();return}const v=parseFloat(e.target.value);if(!(v>=a&&v<=b)){bMsg(`Bu değer ${nf(a,a%1?1:0)} ile ${nf(b,b%1?1:0)} arasında olmalı.`,true);return}S.bt[k]=k==='N'?Math.round(v):v;btEski()}));
 /* canlı maç */
 $('#bIzle').addEventListener('click',()=>{isciDur();$('#bSonuc').innerHTML='';try{const[a,b]=ciftYap();
   canli={m:FIZIK.macKur(a,b,btAyar(),(Math.random()*2**32)>>>0),iz:[[],[]],dur:false,son:0};$('#bDur').disabled=false;$('#bDur').textContent='Duraklat';bMsg('Maç sürüyor.');requestAnimationFrame(canliKare);
@@ -1004,16 +1051,52 @@ function topluYaz(s,a,b){const n=s.length,say=f=>s.filter(f).length,w=[say(x=>x.
   <p class="bnot" style="margin-top:12px">${S.bt.S>0?`Kazanan ${nf(S.bt.S,S.bt.S%1?1:0)} saniye içinde devrilir ya da durursa maç berabere sayılır; ${say(x=>x.ardarda!==undefined)} maç böyle bitti. `:""}Aralık yalnızca rastgele başlangıçları kapsar. Yatma ve yere değme maç başına ortalamadır. Sekme, sürtünme ve çıkış hızı tahmindir; zıplama ve kırılma hesaba katılmaz.</p>`}
 new ResizeObserver(()=>arenaCiz()).observe($('#bCv'));
 
+/* ---------- kayıtlı topaçlar (IndexedDB) ---------- */
+let kayitlar=[],kdb=null;
+const istek=r=>new Promise((t,h)=>{r.onsuccess=()=>t(r.result);r.onerror=()=>h(r.error)});
+function dbAc(){return kdb??=new Promise((t,h)=>{const r=indexedDB.open('topac-laboratuvari',1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore('bilgi',{keyPath:'id',autoIncrement:true});r.result.createObjectStore('parca')};
+  r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();kdb=null};t(r.result)};r.onerror=()=>{kdb=null;h(r.error)}})}
+// f istekleri kurar; sonuç, işlem diske yazılınca döner
+async function islem(kip,f){const db=await dbAc(),tx=db.transaction(['bilgi','parca'],kip),bitti=new Promise((t,h)=>{tx.oncomplete=t;tx.onabort=tx.onerror=()=>h(tx.error||new Error('işlem iptal edildi'))});
+  bitti.catch(()=>{});const c=await f(tx.objectStore('bilgi'),tx.objectStore('parca'));await bitti;return c}
+const kHata=e=>e?.name==='QuotaExceededError'?'Tarayıcıda yer kalmadı; eski bir kaydı sil.':'Tarayıcı kayda izin vermedi ('+(e?.message||e)+'). Gizli pencerede kayıt çalışmayabilir.';
+function kMsg(t,bad){const e=$('#kDurum');e.hidden=!t;e.textContent=t;e.classList.toggle('bad',!!bad)}
+const kayitOpt=()=>'<option value="">Kayıtlı topaç seç</option>'+kayitlar.map(k=>`<option value="${k.id}">${esc(k.ad)}</option>`).join('');
+// ikinci basışta onaylanan düğme
+function onay(b,soru){if(b.dataset.onay)return true;const eski=b.textContent;b.dataset.onay=1;b.textContent=soru;setTimeout(()=>{if(b.isConnected&&b.dataset.onay){delete b.dataset.onay;b.textContent=eski}},4000);return false}
+const onaySil=(b,y)=>{if(b.dataset.onay){delete b.dataset.onay;b.textContent=y}};
+async function kYenile(){kayitlar=(await islem('readonly',b=>istek(b.getAll()))).sort((a,b)=>b.tarih-a.tarih);
+  $('#kListe').innerHTML=kayitlar.map(k=>`<div class="kr" data-id="${k.id}"><b>${esc(k.ad)}</b><span>${nf(k.m,1)} g · I_z ${nf(k.Iz,1)} g·cm² · ${esc(MATS[k.ay.mat]?.[0]??'Özel')} · ${k.ay.dir==='R'?'sağ':'sol'} dönüş · ${new Date(k.tarih).toLocaleDateString('tr-TR')}</span><button data-a="ac">Aç</button><button data-a="sil">Sil</button></div>`).join('')||'<p class="bnot" style="margin:0">Henüz kayıtlı topaç yok.</p>';
+  for(const i of[0,1]){const e=$('#bk'+i);if(e)e.innerHTML=kayitOpt()}}
+async function kYaz(ad,ay,pr,m,Iz){const var_=kayitlar.find(k=>k.ad===ad),b={ad,ay,m,Iz,tarih:Date.now()};if(var_)b.id=var_.id;
+  await islem('readwrite',async(bi,pa)=>{const id=await istek(bi.put(b));await istek(pa.put(pr,id))});navigator.storage?.persist?.().catch(()=>{});await kYenile()}
+async function kOku(id){const k=kayitlar.find(x=>x.id===id),pr=await islem('readonly',(b,p)=>istek(p.get(id)));if(!k||!pr)throw new Error('Kayıt bulunamadı; başka sekmede silinmiş olabilir.');return{k,pr}}
+const AYK=['mat','rho','dir','tmat','tip','rc','mu'],aySec=x=>Object.fromEntries(AYK.map(k=>[k,x[k]]));
+$('#kKaydet').addEventListener('click',async e=>{const b=e.currentTarget,ad=$('#kAd').value.trim()||parts.map(p=>p.name).join(' + ').slice(0,80);
+  if(!R){kMsg('Kaydetmek için önce bir STL yükle.',true);return}
+  if(kayitlar.some(k=>k.ad===ad)&&!onay(b,'Üzerine yazılsın mı?')){kMsg(`“${ad}” adında bir kayıt var. Değiştirmek için düğmeye yeniden bas ya da başka ad yaz.`);return}
+  onaySil(b,'Topacı kaydet');b.disabled=true;
+  try{await kYaz(ad,aySec(S),parts.map(p=>({name:p.name,file:p.file,color:p.color,vis:p.vis,off:[...p.off],base:p.base})),R.M,R.Iz/100);$('#kAd').value=ad;kMsg(`“${ad}” kaydedildi.`)}catch(x){kMsg(kHata(x),true)}b.disabled=false});
+$('#kAd').addEventListener('input',()=>onaySil($('#kKaydet'),'Topacı kaydet'));
+$('#kListe').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=+b.closest('.kr').dataset.id;
+  try{if(b.dataset.a==='sil'){if(!onay(b,'Silinsin mi?'))return;const ad=kayitlar.find(k=>k.id===id)?.ad;await islem('readwrite',async(bi,pa)=>{bi.delete(id);pa.delete(id)});await kYenile();kMsg(`“${ad}” silindi.`);return}
+    const{k,pr}=await kOku(id);parts=pr.map(p=>{const q=newPart(p);Object.assign(q,{color:p.color,vis:p.vis,off:[...p.off]});setMesh(q,p.base);return q});
+    Object.assign(S,aySec(k.ay));$('#mat').value=S.mat;$('#rho').value=S.rho;renderParts();syncSet();update();fit();$('#kAd').value=k.ad;kMsg(`“${k.ad}” açıldı.`)}catch(x){kMsg(kHata(x),true)}});
+async function slotKayit(i,id){try{const{k,pr}=await kOku(id);Object.assign(S.sl[i],{rpm:0},k.ay);slotKoy(i,k.ad,birlestir(pr.map(p=>({...p,mo:moments(p.base)})).filter(p=>p.vis&&p.mo.V>0)))}catch(x){bMsg(kHata(x),true)}}
+async function slotKaydet(i,b){const m=slots[i],t=topacYap(i);if(kayitlar.some(k=>k.ad===m.ad)&&!onay(b,'Üzerine yazılsın mı?'))return;
+  try{await kYaz(m.ad,{...aySec(S.sl[i]),rpm:S.sl[i].rpm},[{name:m.ad,file:m.ad+'.stl',color:PAL[0],vis:true,off:[0,0,0],base:Float32Array.from(m.ag)}],t.m*1000,t.Iz*1e7);onaySil(b,'Kaydet');bMsg(`“${m.ad}” kaydedildi.`)}catch(x){bMsg(kHata(x),true)}}
+
 /* ---------- durum koruma ---------- */
 const hot=window.claude?.hot;
 function snap(){return{S:{...S}}}
 let btIz='';
-function save(){const z=JSON.stringify([S.lmode,S.lF,S.lL,S.lP,S.lt,S.leta,S.lmax,S.lmode==='rpm'&&S.rpm,S.tx,S.shape,S.rhoa]);if(z!==btIz){btIz=z;btEski()}}
+function save(){const z=JSON.stringify([S.lmode,S.lF,S.lL,S.lP,S.lt,S.leta,S.lmax,S.lmode==='rpm'&&S.rpm,S.tx,S.shape,S.rhoa,S.surf]);if(z!==btIz){btIz=z;btEski()}}
 hot?.snapshot?.(snap);
 function start(d){
   if(d&&d.S)Object.assign(S,d.S);
   $('#mat').value=S.mat;$('#rho').value=S.rho;
-  renderParts();syncSet();Object.entries(BALAN).forEach(([id,[k]])=>$('#'+id).value=S.bt[k]??{Y:3,S:5}[k]);slotCiz();update();
+  renderParts();syncSet();Object.entries(BALAN).forEach(([id,[k]])=>$('#'+id).value=S.bt[k]??{Y:3,S:5}[k]??'');slotCiz();update();kYenile().catch(e=>{$('#kListe').innerHTML='';kMsg(kHata(e),true)});
 }
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
