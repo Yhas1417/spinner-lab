@@ -1,0 +1,31 @@
+name: Topaç çarpışması
+on:
+  workflow_dispatch:
+    inputs:
+      mac_sayisi:
+        description: Eşleşme başına maç sayısı (boşsa ayar.json)
+        required: false
+        type: string
+  push:
+    paths: ['ayar.json', 'stl/**', 'src/**', 'test/**', '.github/workflows/carpisma.yml']
+permissions:
+  contents: read
+jobs:
+  simulasyon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testler
+        run: npm test
+      - name: Maçları çalıştır
+        env:
+          MAC_SAYISI: ${{ inputs.mac_sayisi }}
+        run: npm start
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sonuc
+          path: sonuc/
